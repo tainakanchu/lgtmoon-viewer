@@ -112,9 +112,8 @@ export function RandomPage() {
 
   return (
     <div className="page random-page">
-      <h2>Random Images</h2>
-
       <div className="random-controls">
+        <h2>Random Images</h2>
         <button
           className="btn btn-primary"
           onClick={fetchRandom}

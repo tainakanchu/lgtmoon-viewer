@@ -12,8 +12,8 @@ export function Layout() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1 className="app-title" aria-label="lgtmoon Viewer">
-          <span className="app-title-solid">LGT</span>MOON
+        <h1 className="app-title" aria-label="LGTM Proof">
+          <span className="app-title-solid">LGTM</span>PROOF
         </h1>
       </header>
       <nav className="app-nav">
