@@ -120,7 +120,7 @@ export function RandomPage() {
           onClick={fetchRandom}
           disabled={loading}
         >
-          {loading ? "Loading..." : `Get ${BATCH_SIZE} Random Images`}
+          {loading ? "Loading..." : `Get ${BATCH_SIZE} Random Images ↻`}
         </button>
       </div>
 
@@ -185,35 +185,27 @@ export function RandomPage() {
                   {copiedId === img.imageNumber ? "Copied!" : "Copy"}
                 </button>
                 <button
-                  className="btn btn-sm btn-primary"
+                  className="btn btn-sm btn-fav"
                   onClick={() => handleFavorite(img)}
                   disabled={favoritedIds.has(img.imageNumber)}
                 >
-                  {favoritedIds.has(img.imageNumber) ? "Favorited" : "Fav"}
+                  {favoritedIds.has(img.imageNumber) ? "Favorited" : "★ Fav"}
                 </button>
+              </div>
+              <div className="random-card-ticket">
                 {pendingSet.has(img.imageNumber) ? (
-                  <button
-                    className="btn btn-sm btn-secondary"
-                    onClick={() => removePendingIgnore(img.imageNumber)}
-                  >
+                  <button onClick={() => removePendingIgnore(img.imageNumber)}>
                     Undo
                   </button>
                 ) : (
                   <>
-                    <button
-                      className="btn btn-sm btn-secondary"
-                      onClick={() => addPendingIgnore(img.imageNumber, 0)}
-                    >
+                    <button onClick={() => addPendingIgnore(img.imageNumber, 0)}>
                       Ignore
                     </button>
-                    <button
-                      className="btn btn-sm btn-secondary"
-                      onClick={() => addPendingIgnore(img.imageNumber, 5)}
-                    >
+                    <button onClick={() => addPendingIgnore(img.imageNumber, 5)}>
                       ±5
                     </button>
                     <button
-                      className="btn btn-sm btn-secondary"
                       onClick={() => addPendingIgnore(img.imageNumber, 10)}
                     >
                       ±10

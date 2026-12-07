@@ -16,21 +16,41 @@ export function ImageCard({
   showActions = true,
 }: ImageCardProps) {
   const [copied, setCopied] = useState(false);
+  const [stamped, setStamped] = useState(false);
+
+  const copyMarkdown = async () => {
+    await navigator.clipboard.writeText(`![LGTM](${url})`);
+  };
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(`![LGTM](${url})`);
+    await copyMarkdown();
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
 
+  // 画像そのものもコピーの入口にして、押した手応えをハンコで返す
+  const handleStamp = async () => {
+    await copyMarkdown();
+    setStamped(true);
+    setTimeout(() => setStamped(false), 1200);
+  };
+
   return (
     <div className="image-card">
-      <div className="image-card-img-wrapper">
+      <span className="image-number">#{imageNumber}</span>
+      <button
+        type="button"
+        className={`image-card-img-wrapper${stamped ? " stamped" : ""}`}
+        onClick={handleStamp}
+        aria-label={`Copy markdown for LGTM #${imageNumber}`}
+      >
         <img src={url} alt={`LGTM #${imageNumber}`} loading="lazy" />
-      </div>
-      <div className="image-card-info">
-        <span className="image-number">#{imageNumber}</span>
-        {showActions && (
+        <span className="image-card-stamp" aria-hidden="true">
+          <span>COPIED</span>
+        </span>
+      </button>
+      {showActions && (
+        <div className="image-card-info">
           <div className="image-card-actions">
             <button className="btn btn-sm" onClick={handleCopy}>
               {copied ? "Copied!" : "Copy URL"}
@@ -49,8 +69,8 @@ export function ImageCard({
               </button>
             )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

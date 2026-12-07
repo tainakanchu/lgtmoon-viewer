@@ -171,10 +171,6 @@ export function SettingsPage() {
 
       <section className="backup-section">
         <h3>Backup / Restore</h3>
-        <p className="backup-description">
-          Favorites, ignore ranges, and settings をまとめて JSON として
-          エクスポート・インポートできます。
-        </p>
         {persisted !== undefined && (
           <p className="backup-description">
             永続化:{" "}
@@ -216,7 +212,7 @@ export function SettingsPage() {
                 onChange={() => setImportMode("replace")}
               />
               <span>
-                <strong>Replace</strong> — 既存データをすべて置き換える
+                <strong>Replace</strong> — 全部置き換え
               </span>
             </label>
           </div>

@@ -17,7 +17,7 @@ export function FavoritesPage() {
 
       {favorites.length === 0 ? (
         <p className="empty-message">
-          No favorites yet. Explore random images and add some!
+          No favorites yet.
         </p>
       ) : (
         <div className="image-grid">
