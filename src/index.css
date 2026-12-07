@@ -50,12 +50,12 @@ textarea {
 .app-header {
   position: relative;
   overflow: hidden;
-  padding: 18px 16px 0;
+  padding: 10px 16px 0;
   border-bottom: 2px solid var(--ink);
 }
 
 .app-title {
-  font: 900 clamp(64px, 14vw, 184px) / 0.78 var(--font-display);
+  font: 900 clamp(48px, 8vw, 104px) / 0.78 var(--font-display);
   letter-spacing: -0.04em;
   white-space: nowrap;
   color: transparent;
@@ -77,7 +77,7 @@ textarea {
 }
 
 .nav-link {
-  padding: 12px 16px 14px;
+  padding: 8px 14px 10px;
   border-right: 1px solid var(--ink);
   font: 800 15px / 1 var(--font-display);
   text-transform: uppercase;
@@ -97,15 +97,15 @@ textarea {
 
 .nav-page {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
   font: 400 10px / 1 var(--font-mono);
   text-transform: none;
 }
 
 .app-main {
-  max-width: 1200px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 24px 16px 96px;
+  padding: 16px 16px 96px;
 }
 
 /* Page headings */
@@ -223,32 +223,32 @@ textarea {
 /* Image grid & card: 方眼に並べ、何枚かだけ傾ける */
 .image-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 36px 20px;
-  margin-top: 28px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 24px 16px;
+  margin-top: 22px;
 }
 
 .image-grid > :nth-child(7n + 3) {
   transform: rotate(-2.5deg);
 }
 
-.image-grid > :nth-child(5n + 5) {
-  transform: rotate(1.8deg) translateY(10px);
+.image-grid > :nth-child(9n + 5) {
+  transform: rotate(1.8deg) translateY(6px);
 }
 
 .image-card {
   position: relative;
-  padding: 10px;
+  padding: 8px;
   background: var(--sheet);
   border: 1px solid var(--ink);
 }
 
 .image-number {
   position: absolute;
-  top: -20px;
-  left: -10px;
+  top: -14px;
+  left: -8px;
   z-index: 2;
-  font: 900 40px / 1 var(--font-display);
+  font: 900 28px / 1 var(--font-display);
   color: transparent;
   -webkit-text-stroke: 1.5px var(--blue);
   pointer-events: none;
@@ -258,7 +258,7 @@ textarea {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border: 0;
   padding: 0;
@@ -314,23 +314,27 @@ textarea {
 }
 
 /* Random page */
+.random-controls h2 {
+  margin-bottom: 0;
+}
+
 .random-controls {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
   align-items: center;
-  padding-bottom: 18px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--ink);
 }
 
 .random-controls .btn-primary {
-  padding: 16px 26px;
-  font-size: 20px;
-  box-shadow: 6px 6px 0 var(--blue-deep);
+  padding: 10px 18px;
+  font-size: 16px;
+  box-shadow: 4px 4px 0 var(--blue-deep);
 }
 
 .random-controls .btn-primary:active:not(:disabled) {
-  transform: translate(6px, 6px);
+  transform: translate(4px, 4px);
 }
 
 .random-card-wrapper {
@@ -349,7 +353,7 @@ textarea {
 .random-card-actions {
   display: flex;
   gap: 6px;
-  padding: 8px 10px;
+  padding: 6px 8px;
 }
 
 .random-card-actions .btn {
@@ -365,7 +369,7 @@ textarea {
 
 .random-card-ticket button {
   flex: 1;
-  padding: 8px 0;
+  padding: 6px 0;
   border: 0;
   border-right: 1px dashed var(--ink);
   background: none;
@@ -934,6 +938,13 @@ code {
   font: 10px var(--font-mono);
 }
 
+/* 広い画面では 20 枚が一画面に収まるよう、画像の高さを窓の高さで抑える */
+@media (min-width: 900px) {
+  .image-card-img-wrapper {
+    max-height: max(90px, calc((100vh - 640px) / 4));
+  }
+}
+
 /* Narrow screens */
 @media (max-width: 600px) {
   .nav-link {
@@ -947,7 +958,7 @@ code {
   }
 
   .image-number {
-    font-size: 28px;
+    font-size: 22px;
   }
 
   .random-controls .btn-primary {
