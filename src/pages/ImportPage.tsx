@@ -27,8 +27,7 @@ export function ImportPage() {
       <h2>Import Legacy Favorites</h2>
 
       <p>
-        オリジナルの lgtmoon サイトの <code>localStorage["favorites"]</code>{" "}
-        の内容を下のテキストエリアに貼り付けてインポートできます。
+        <code>lgtmoon.dev → localStorage["favorites"]</code>
       </p>
 
       <div className="import-form">
