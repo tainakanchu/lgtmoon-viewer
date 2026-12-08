@@ -16,17 +16,18 @@ function rangesOverlapOrAdjacent(a: IgnoreRange, b: IgnoreRange): boolean {
   return a.start <= b.end + 1 && b.start <= a.end + 1;
 }
 
+// 有効な範囲どうしだけを結合する。無効な範囲に吸収されて新しい Ignore が無効になるのを防ぐ
 export function mergeRanges(ranges: IgnoreRange[]): IgnoreRange[] {
-  if (ranges.length === 0) return [];
+  const disabled = ranges.filter((r) => !r.enabled);
+  const sorted = ranges
+    .filter((r) => r.enabled)
+    .sort((a, b) => a.start - b.start);
+  const result: IgnoreRange[] = [];
 
-  const sorted = [...ranges].sort((a, b) => a.start - b.start);
-  const result: IgnoreRange[] = [sorted[0]];
-
-  for (let i = 1; i < sorted.length; i++) {
-    const current = sorted[i];
+  for (const current of sorted) {
     const last = result[result.length - 1];
 
-    if (rangesOverlapOrAdjacent(last, current)) {
+    if (last && rangesOverlapOrAdjacent(last, current)) {
       const now = new Date().toISOString();
       result[result.length - 1] = {
         ...last,
@@ -39,7 +40,7 @@ export function mergeRanges(ranges: IgnoreRange[]): IgnoreRange[] {
     }
   }
 
-  return result;
+  return [...result, ...disabled];
 }
 
 export function addRangeWithMerge(
