@@ -928,6 +928,63 @@ code {
   object-fit: contain;
 }
 
+.gap-sampler-thumb {
+  position: relative;
+}
+
+/* Ignore 範囲から戻す切符 */
+.restore-ticket {
+  display: flex;
+  margin: 4px -4px -4px;
+  border-top: 2px dashed var(--ink);
+}
+
+.restore-ticket button {
+  flex: 1;
+  padding: 5px 0;
+  border: 0;
+  border-right: 1px dashed var(--ink);
+  background: none;
+  font: 10px var(--font-mono);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.restore-ticket button:last-child {
+  border-right: 0;
+}
+
+.restore-ticket button:hover {
+  background: var(--blue);
+  color: #fff;
+}
+
+.restore-ticket.restored {
+  justify-content: center;
+  padding: 5px 0;
+  background: var(--blue);
+  color: #fff;
+  font: 900 11px var(--font-display);
+  text-transform: uppercase;
+}
+
+.gap-sampler-placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: repeating-linear-gradient(45deg, #ddd 0 6px, #ccc 6px 12px);
+  font: 900 28px var(--font-display);
+}
+
+.gap-sampler-item-empty {
+  border-style: dashed;
+}
+
+.gap-sampler-item-empty .gap-sampler-placeholder {
+  background: transparent;
+  color: var(--magenta);
+}
+
 .gap-sampler-number {
   position: absolute;
   bottom: 4px;

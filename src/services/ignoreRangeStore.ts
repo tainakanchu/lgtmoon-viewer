@@ -1,5 +1,5 @@
 import type { IgnoreRange } from "../types.ts";
-import { mergeRanges } from "../utils/rangeUtils.ts";
+import { mergeRanges, subtractRange } from "../utils/rangeUtils.ts";
 import { STORAGE_KEYS, getItem, setItem } from "./durableStorage.ts";
 
 const STORAGE_KEY = STORAGE_KEYS.ignoreRanges;
@@ -33,6 +33,19 @@ export function addIgnoreRange(start: number, end: number): IgnoreRange[] {
   const merged = mergeRanges([...current, newRange]);
   saveIgnoreRanges(merged);
   return merged;
+}
+
+export function restoreFromIgnoreRanges(
+  start: number,
+  end: number,
+): IgnoreRange[] {
+  const updated = subtractRange(
+    loadIgnoreRanges(),
+    Math.min(start, end),
+    Math.max(start, end),
+  );
+  saveIgnoreRanges(updated);
+  return updated;
 }
 
 export function removeIgnoreRange(id: string): IgnoreRange[] {
