@@ -57,10 +57,13 @@ export function removeIgnoreRange(id: string): IgnoreRange[] {
 
 export function toggleIgnoreRange(id: string): IgnoreRange[] {
   const current = loadIgnoreRanges();
-  const updated = current.map((r) =>
-    r.id === id
-      ? { ...r, enabled: !r.enabled, updatedAt: new Date().toISOString() }
-      : r,
+  // 有効に戻した範囲が既存の範囲と重なったら結合する
+  const updated = mergeRanges(
+    current.map((r) =>
+      r.id === id
+        ? { ...r, enabled: !r.enabled, updatedAt: new Date().toISOString() }
+        : r,
+    ),
   );
   saveIgnoreRanges(updated);
   return updated;
