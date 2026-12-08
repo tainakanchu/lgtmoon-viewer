@@ -1,16 +1,17 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, type ReactNode } from "react";
 import { buildImageUrl } from "../services/imageUrlBuilder.ts";
 import { canLoadImage } from "../services/imageProbe.ts";
+
+export type Bucket = {
+  start: number;
+  end: number;
+};
 
 type GapSamplerProps = {
   start: number;
   end: number;
   sampleSize?: number;
-};
-
-type Bucket = {
-  start: number;
-  end: number;
+  renderActions?: (imageNumber: number, bucket: Bucket) => ReactNode;
 };
 
 // 区間ごとに試す番号の数
@@ -40,6 +41,7 @@ export function GapSampler({
   start,
   end,
   sampleSize = 20,
+  renderActions,
 }: GapSamplerProps) {
   const buckets = useMemo(
     () => splitIntoBuckets(start, end, sampleSize),
@@ -103,8 +105,11 @@ export function GapSampler({
           if (typeof n === "number") {
             return (
               <div key={i} className="gap-sampler-item">
-                <img src={buildImageUrl(n)} alt={`#${n}`} loading="lazy" />
-                <span className="gap-sampler-number">#{n}</span>
+                <div className="gap-sampler-thumb">
+                  <img src={buildImageUrl(n)} alt={`#${n}`} loading="lazy" />
+                  <span className="gap-sampler-number">#{n}</span>
+                </div>
+                {renderActions?.(n, bucket)}
               </div>
             );
           }
@@ -113,12 +118,14 @@ export function GapSampler({
               key={i}
               className={`gap-sampler-item gap-sampler-item-${n === null ? "empty" : "loading"}`}
             >
-              <div className="gap-sampler-placeholder">
-                {n === null ? "×" : "…"}
+              <div className="gap-sampler-thumb">
+                <div className="gap-sampler-placeholder">
+                  {n === null ? "×" : "…"}
+                </div>
+                <span className="gap-sampler-number">
+                  {bucket.start}–{bucket.end}
+                </span>
               </div>
-              <span className="gap-sampler-number">
-                {bucket.start}–{bucket.end}
-              </span>
             </div>
           );
         })}

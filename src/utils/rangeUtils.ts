@@ -60,6 +60,19 @@ export function addRangeWithMerge(
   return mergeRanges([...existing, newRange]);
 }
 
+// 有効な範囲から [start, end] を取り除き、はみ出した部分だけ残す
+export function subtractRange(
+  ranges: IgnoreRange[],
+  start: number,
+  end: number,
+): IgnoreRange[] {
+  return ranges.flatMap((r) =>
+    r.enabled && r.start <= end && start <= r.end
+      ? splitRange(r, Math.max(start, r.start), Math.min(end, r.end))
+      : [r],
+  );
+}
+
 export function splitRange(
   range: IgnoreRange,
   restoreStart: number,

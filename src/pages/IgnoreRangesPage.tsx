@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { GapSampler } from "../components/GapSampler.tsx";
+import { GapSampler, type Bucket } from "../components/GapSampler.tsx";
 import {
   loadIgnoreRanges,
   addIgnoreRange,
   removeIgnoreRange,
   toggleIgnoreRange,
+  restoreFromIgnoreRanges,
 } from "../services/ignoreRangeStore.ts";
 import { buildImageUrl } from "../services/imageUrlBuilder.ts";
 import { rangeSize } from "../utils/rangeUtils.ts";
@@ -44,6 +45,10 @@ function computeGaps(ranges: IgnoreRange[]): Gap[] {
 export function IgnoreRangesPage() {
   const [ranges, setRanges] = useState<IgnoreRange[]>(loadIgnoreRanges);
   const [reviewingGap, setReviewingGap] = useState<Gap | null>(null);
+  const [reviewingRange, setReviewingRange] = useState<IgnoreRange | null>(
+    null,
+  );
+  const [restored, setRestored] = useState<Bucket[]>([]);
 
   const gaps = computeGaps(ranges);
 
@@ -54,6 +59,19 @@ export function IgnoreRangesPage() {
   const handleToggle = (id: string) => {
     setRanges(toggleIgnoreRange(id));
   };
+
+  const openRangeReview = (range: IgnoreRange) => {
+    setRestored([]);
+    setReviewingRange(range);
+  };
+
+  const handleRestore = (start: number, end: number) => {
+    setRanges(restoreFromIgnoreRanges(start, end));
+    setRestored((prev) => [...prev, { start, end }]);
+  };
+
+  const isRestored = (n: number) =>
+    restored.some((r) => n >= r.start && n <= r.end);
 
   const handleBridgeGap = (gap: Gap) => {
     setRanges(addIgnoreRange(gap.start, gap.end));
@@ -103,6 +121,12 @@ export function IgnoreRangesPage() {
                         )}
                       </div>
                       <div className="range-actions">
+                        <button
+                          className="btn btn-sm"
+                          onClick={() => openRangeReview(range)}
+                        >
+                          Review
+                        </button>
                         <button
                           className="btn btn-sm"
                           onClick={() => handleToggle(range.id)}
@@ -211,6 +235,60 @@ export function IgnoreRangesPage() {
               <button
                 className="btn btn-secondary"
                 onClick={() => setReviewingGap(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {reviewingRange && (
+        <div className="modal-overlay" onClick={() => setReviewingRange(null)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>
+                Review Range: {reviewingRange.start}–{reviewingRange.end}
+              </h3>
+              <button
+                className="modal-close"
+                onClick={() => setReviewingRange(null)}
+              >
+                ×
+              </button>
+            </div>
+            <div className="modal-body">
+              <GapSampler
+                key={reviewingRange.id}
+                start={reviewingRange.start}
+                end={reviewingRange.end}
+                renderActions={(n, bucket) =>
+                  isRestored(n) ? (
+                    <div className="restore-ticket restored">Restored</div>
+                  ) : (
+                    <div className="restore-ticket">
+                      <button
+                        title={`${bucket.start}–${bucket.end}`}
+                        onClick={() => handleRestore(bucket.start, bucket.end)}
+                      >
+                        Slice
+                      </button>
+                      <button onClick={() => handleRestore(n, n)}>±0</button>
+                      <button onClick={() => handleRestore(n - 5, n + 5)}>
+                        ±5
+                      </button>
+                      <button onClick={() => handleRestore(n - 10, n + 10)}>
+                        ±10
+                      </button>
+                    </div>
+                  )
+                }
+              />
+            </div>
+            <div className="modal-footer">
+              <button
+                className="btn btn-secondary"
+                onClick={() => setReviewingRange(null)}
               >
                 Close
               </button>
