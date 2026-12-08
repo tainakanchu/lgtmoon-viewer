@@ -928,6 +928,23 @@ code {
   object-fit: contain;
 }
 
+.gap-sampler-placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: repeating-linear-gradient(45deg, #ddd 0 6px, #ccc 6px 12px);
+  font: 900 28px var(--font-display);
+}
+
+.gap-sampler-item-empty {
+  border-style: dashed;
+}
+
+.gap-sampler-item-empty .gap-sampler-placeholder {
+  background: transparent;
+  color: var(--magenta);
+}
+
 .gap-sampler-number {
   position: absolute;
   bottom: 4px;

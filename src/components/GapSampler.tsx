@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { buildImageUrl } from "../services/imageUrlBuilder.ts";
 import { canLoadImage } from "../services/imageProbe.ts";
 
@@ -8,34 +8,32 @@ type GapSamplerProps = {
   sampleSize?: number;
 };
 
-type SampleItem = {
-  imageNumber: number;
-  url: string;
-  status: "loading" | "ok" | "error";
+type Bucket = {
+  start: number;
+  end: number;
 };
 
-function pickSamples(start: number, end: number, count: number): number[] {
-  const range = end - start + 1;
-  if (range <= count) {
-    return Array.from({ length: range }, (_, i) => start + i);
-  }
-  const seen = new Set<number>();
-  while (seen.size < count) {
-    seen.add(Math.floor(Math.random() * range) + start);
-  }
-  return [...seen].sort((a, b) => a - b);
+// 区間ごとに試す番号の数
+const TRIES_PER_BUCKET = 3;
+const PROBE_TIMEOUT_MS = 8000;
+
+// 隙間を等分して、各区間から 1 枚ずつ代表を選ぶ（前半に偏らないように）
+function splitIntoBuckets(start: number, end: number, count: number): Bucket[] {
+  const size = end - start + 1;
+  const n = Math.min(count, size);
+  return Array.from({ length: n }, (_, i) => ({
+    start: start + Math.floor((i * size) / n),
+    end: start + Math.floor(((i + 1) * size) / n) - 1,
+  }));
 }
 
-function buildInitialSamples(
-  start: number,
-  end: number,
-  sampleSize: number,
-): SampleItem[] {
-  return pickSamples(start, end, sampleSize * 3).map((n) => ({
-    imageNumber: n,
-    url: buildImageUrl(n),
-    status: "loading" as const,
-  }));
+function pickCandidates(bucket: Bucket, count: number): number[] {
+  const size = bucket.end - bucket.start + 1;
+  const seen = new Set<number>();
+  while (seen.size < Math.min(count, size)) {
+    seen.add(bucket.start + Math.floor(Math.random() * size));
+  }
+  return [...seen];
 }
 
 export function GapSampler({
@@ -43,36 +41,40 @@ export function GapSampler({
   end,
   sampleSize = 20,
 }: GapSamplerProps) {
-  const [samples, setSamples] = useState<SampleItem[]>(() =>
-    buildInitialSamples(start, end, sampleSize),
+  const buckets = useMemo(
+    () => splitIntoBuckets(start, end, sampleSize),
+    [start, end, sampleSize],
   );
-  const versionRef = useRef(0);
+  const [round, setRound] = useState(0);
+  // index → 見つかった番号（null は区間内で見つからなかった、undefined は確認中）
+  const [found, setFound] = useState<Record<number, number | null>>({});
 
   useEffect(() => {
-    const version = versionRef.current;
-    for (const item of samples) {
-      if (item.status !== "loading") continue;
-      canLoadImage(item.url).then((ok) => {
-        if (versionRef.current !== version) return;
-        setSamples((prev) =>
-          prev.map((s) =>
-            s.imageNumber === item.imageNumber
-              ? { ...s, status: ok ? "ok" : "error" }
-              : s,
-          ),
-        );
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [versionRef.current]);
+    let cancelled = false;
+    buckets.forEach(async (bucket, index) => {
+      for (const n of pickCandidates(bucket, TRIES_PER_BUCKET)) {
+        const ok = await canLoadImage(buildImageUrl(n), PROBE_TIMEOUT_MS);
+        if (cancelled) return;
+        if (ok) {
+          setFound((prev) => ({ ...prev, [index]: n }));
+          return;
+        }
+      }
+      if (!cancelled) setFound((prev) => ({ ...prev, [index]: null }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [buckets, round]);
 
   const handleResample = () => {
-    versionRef.current += 1;
-    setSamples(buildInitialSamples(start, end, sampleSize));
+    setFound({});
+    setRound((r) => r + 1);
   };
 
-  const loaded = samples.filter((s) => s.status === "ok");
-  const checking = samples.some((s) => s.status === "loading");
+  const results = buckets.map((_, i) => found[i]);
+  const loadedCount = results.filter((r) => typeof r === "number").length;
+  const checking = results.some((r) => r === undefined);
 
   return (
     <div className="gap-sampler">
@@ -87,21 +89,39 @@ export function GapSampler({
       </div>
       {checking && (
         <div className="gap-sampler-status">
-          Loading... ({loaded.length} found so far)
+          Loading... ({loadedCount} found so far)
         </div>
       )}
-      {!checking && loaded.length === 0 && (
+      {!checking && loadedCount === 0 && (
         <div className="gap-sampler-status">
           No valid images found in this range.
         </div>
       )}
       <div className="gap-sampler-grid">
-        {loaded.slice(0, sampleSize).map((s) => (
-          <div key={s.imageNumber} className="gap-sampler-item">
-            <img src={s.url} alt={`#${s.imageNumber}`} loading="lazy" />
-            <span className="gap-sampler-number">#{s.imageNumber}</span>
-          </div>
-        ))}
+        {buckets.map((bucket, i) => {
+          const n = results[i];
+          if (typeof n === "number") {
+            return (
+              <div key={i} className="gap-sampler-item">
+                <img src={buildImageUrl(n)} alt={`#${n}`} loading="lazy" />
+                <span className="gap-sampler-number">#{n}</span>
+              </div>
+            );
+          }
+          return (
+            <div
+              key={i}
+              className={`gap-sampler-item gap-sampler-item-${n === null ? "empty" : "loading"}`}
+            >
+              <div className="gap-sampler-placeholder">
+                {n === null ? "×" : "…"}
+              </div>
+              <span className="gap-sampler-number">
+                {bucket.start}–{bucket.end}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
